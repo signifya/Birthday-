@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jashn — Turn their birthday into a website only they'll ever see</title>
+<meta name="description" content="Build a private, personalized birthday surprise website for someone you love — photos, a letter, a song, wrapped in one link. From ₹249.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1B0E23;
+    --bg-panel:#271433;
+    --bg-panel-2:#331B44;
+    --gold:#F2B705;
+    --gold-soft:#F7D154;
+    --pink:#FF5D8F;
+    --cream:#FCF2E2;
+    --muted:#C7B6D6;
+    --line:rgba(252,242,226,0.12);
+    --radius:20px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-weight:700;
+    letter-spacing:-0.02em;
+    line-height:1.05;
+  }
+  a{color:inherit;text-decoration:none;}
+  img,svg{display:block;max-width:100%;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+  ::selection{background:var(--gold);color:var(--bg);}
+
+  /* background texture: faint star scatter */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(2px 2px at 10% 20%, rgba(252,242,226,0.35), transparent),
+      radial-gradient(2px 2px at 80% 10%, rgba(252,242,226,0.25), transparent),
+      radial-gradient(1.5px 1.5px at 60% 70%, rgba(252,242,226,0.3), transparent),
+      radial-gradient(2px 2px at 30% 85%, rgba(252,242,226,0.2), transparent),
+      radial-gradient(1.5px 1.5px at 90% 60%, rgba(252,242,226,0.25), transparent),
+      radial-gradient(1.5px 1.5px at 45% 35%, rgba(252,242,226,0.2), transparent);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(27,14,35,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 24px;
+    max-width:1120px; margin:0 auto;
+  }
+  .logo{
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-weight:800; font-size:1.4rem;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo .dot{color:var(--gold);}
+  .nav-cta{
+    background:var(--gold);
+    color:var(--bg);
+    font-weight:600;
+    font-size:0.92rem;
+    padding:10px 20px;
+    border-radius:999px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .nav-cta:hover{transform:translateY(-1px); box-shadow:0 8px 20px rgba(242,183,5,0.25);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; z-index:1;
+    padding:72px 0 60px;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:56px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:0.82rem; font-weight:600;
+    color:var(--pink);
+    text-transform:uppercase; letter-spacing:0.08em;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{content:"●"; font-size:0.6rem;}
+  .hero h1{
+    font-size:clamp(2.3rem, 5vw, 3.4rem);
+    margin-bottom:20px;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--gold-soft);
+  }
+  .hero p.lead{
+    font-size:1.08rem;
+    color:var(--muted);
+    max-width:46ch;
+    margin-bottom:32px;
+  }
+  .hero-actions{display:flex; align-items:center; gap:18px; flex-wrap:wrap;}
+  .btn-primary{
+    background:linear-gradient(135deg, var(--gold-soft), var(--gold));
+    color:var(--bg);
+    font-weight:700;
+    font-size:1rem;
+    padding:15px 28px;
+    border-radius:999px;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 28px rgba(242,183,5,0.3);}
+  .price-tag{font-size:0.9rem; color:var(--muted);}
+  .price-tag strong{color:var(--cream);}
+
+  /* ---------- phone demo (signature element) ---------- */
+  .phone-stage{
+    display:flex; justify-content:center;
+    perspective:1000px;
+  }
+  .phone{
+    width:290px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:36px;
+    padding:14px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(252,242,226,0.03);
+    transform:rotate(3deg);
+  }
+  .phone-screen{
+    background:radial-gradient(circle at 50% 20%, #3a1f4d, #1B0E23 70%);
+    border-radius:24px;
+    aspect-ratio:9/17.5;
+    position:relative;
+    overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:24px 18px;
+  }
+  .candle-wrap{cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;}
+  .cake{width:96px; height:auto; margin:0 auto 6px;}
+  .flame{
+    transform-origin:50% 100%;
+    animation:flicker 1.6s ease-in-out infinite;
+  }
+  @keyframes flicker{
+    0%,100%{transform:scaleY(1) rotate(-1deg);}
+    50%{transform:scaleY(1.15) rotate(2deg);}
+  }
+  .blown .flame{animation:none; opacity:0; transition:opacity .25s ease;}
+  .tap-hint{
+    font-size:0.72rem; color:var(--muted);
+    margin-top:10px;
+    letter-spacing:0.02em;
+  }
+  .reveal-msg{
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-weight:700;
+    font-size:1.1rem;
+    color:var(--gold-soft);
+    opacity:0; transform:translateY(8px);
+    transition:opacity .4s ease, transform .4s ease;
+    margin-top:14px;
+  }
+  .revealed .reveal-msg{opacity:1; transform:translateY(0);}
+  .revealed .tap-hint{opacity:0;}
+  #confetti-canvas{position:absolute; inset:0; pointer-events:none;}
+
+  /* ---------- section shells ---------- */
+  section{position:relative; z-index:1; padding:88px 0;}
+  .section-head{max-width:640px; margin-bottom:52px;}
+  .section-head .eyebrow{color:var(--gold-soft);}
+  .section-head h2{font-size:clamp(1.8rem, 3.4vw, 2.5rem);}
+  .section-head p{color:var(--muted); margin-top:14px; font-size:1.02rem;}
+
+  /* ---------- how it works ---------- */
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:28px;
+  }
+  .step{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:32px 26px;
+  }
+  .step-num{
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-weight:800;
+    font-size:0.85rem;
+    color:var(--bg);
+    background:var(--gold-soft);
+    width:32px; height:32px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:20px;
+  }
+  .step h3{font-size:1.15rem; margin-bottom:10px;}
+  .step p{color:var(--muted); font-size:0.95rem;}
+
+  /* ---------- features ---------- */
+  .features{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+  }
+  .feature{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .feature:hover{border-color:rgba(242,183,5,0.4); transform:translateY(-3px);}
+  .feature .icon{
+    width:44px; height:44px;
+    border-radius:12px;
+    background:var(--bg-panel-2);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:18px;
+    font-size:1.3rem;
+  }
+  .feature h3{font-size:1.05rem; margin-bottom:8px;}
+  .feature p{color:var(--muted); font-size:0.92rem;}
+
+  /* ---------- pricing ---------- */
+  .pricing-card{
+    max-width:460px;
+    margin:0 auto;
+    background:linear-gradient(160deg, var(--bg-panel-2), var(--bg-panel));
+    border:1px solid rgba(242,183,5,0.25);
+    border-radius:28px;
+    padding:44px 38px;
+    text-align:center;
+  }
+  .pricing-card .plan-name{
+    font-size:0.85rem; text-transform:uppercase; letter-spacing:0.1em;
+    color:var(--pink); font-weight:600; margin-bottom:12px;
+  }
+  .pricing-card .amount{
+    font-family:'Bricolage Grotesque',sans-serif;
+    font-weight:800;
+    font-size:3.2rem;
+    color:var(--cream);
+  }
+  .pricing-card .amount sup{font-size:1.3rem; top:-1.4em; color:var(--gold-soft);}
+  .pricing-card .amount-note{color:var(--muted); font-size:0.9rem; margin-bottom:28px;}
+  .pricing-list{list-style:none; text-align:left; margin:0 0 32px;}
+  .pricing-list li{
+    display:flex; align-items:flex-start; gap:10px;
+    padding:9px 0;
+    font-size:0.95rem;
+    color:var(--cream);
+    border-bottom:1px solid var(--line);
+  }
+  .pricing-list li:last-child{border-bottom:none;}
+  .pricing-list li::before{content:"✓"; color:var(--gold-soft); font-weight:700; flex-shrink:0;}
+  .btn-block{width:100%; justify-content:center;}
+
+  /* ---------- faq ---------- */
+  .faq-list{max-width:720px; margin:0 auto;}
+  .faq-item{
+    border-bottom:1px solid var(--line);
+    padding:22px 0;
+  }
+  .faq-item summary{
+    cursor:pointer;
+    font-weight:600;
+    font-size:1.02rem;
+    list-style:none;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-item summary::after{
+    content:"+";
+    font-size:1.4rem;
+    color:var(--gold-soft);
+    transition:transform .2s ease;
+    flex-shrink:0; margin-left:16px;
+  }
+  .faq-item[open] summary::after{transform:rotate(45deg);}
+  .faq-item p{color:var(--muted); margin-top:14px; font-size:0.95rem; max-width:60ch;}
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:48px 0;
+    position:relative; z-index:1;
+  }
+  .footer-row{
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:16px;
+  }
+  .footer-note{color:var(--muted); font-size:0.85rem;}
+  .footer-links{display:flex; gap:24px; font-size:0.9rem; color:var(--muted);}
+  .footer-links a:hover{color:var(--cream);}
+
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr; gap:44px;}
+    .hero{text-align:left; padding-top:48px;}
+    .phone{transform:none;}
+    .steps{grid-template-columns:1fr;}
+    .features{grid-template-columns:1fr;}
+    .footer-row{flex-direction:column; align-items:flex-start;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  :focus-visible{outline:2px solid var(--gold-soft); outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="logo">Jashn<span class="dot">.</span></div>
+    <a href="#pricing" class="nav-cta">Create their surprise</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">A birthday, made just for them</span>
+        <h1>Turn their birthday into <em>a website</em> only they'll ever see.</h1>
+        <p class="lead">Photos, a handwritten letter, their favourite song, wrapped into one private page — sent as a single link on WhatsApp. No app, no login, just for them.</p>
+        <div class="hero-actions">
+          <a href="#pricing" class="btn-primary">Create their surprise →</a>
+          <span class="price-tag">Starts at <strong>₹249</strong> · ready same day</span>
+        </div>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone">
+          <div class="phone-screen">
+            <canvas id="confetti-canvas"></canvas>
+            <div class="candle-wrap" id="candleWrap">
+              <svg class="cake" viewBox="0 0 100 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="14" y="52" width="72" height="28" rx="6" fill="#4A2860"/>
+                <rect x="14" y="52" width="72" height="10" rx="5" fill="#5E3475"/>
+                <rect x="20" y="34" width="60" height="22" rx="6" fill="#6C3B8A"/>
+                <rect x="20" y="34" width="60" height="8" rx="4" fill="#8850A8"/>
+                <g id="flameGroup">
+                  <rect x="30" y="20" width="4" height="16" rx="2" fill="#F7D154"/>
+                  <ellipse class="flame" cx="32" cy="17" rx="4" ry="7" fill="#F2B705"/>
+                  <rect x="48" y="16" width="4" height="20" rx="2" fill="#F7D154"/>
+                  <ellipse class="flame" cx="50" cy="13" rx="4.5" ry="8" fill="#FF6B6B"/>
+                  <rect x="66" y="20" width="4" height="16" rx="2" fill="#F7D154"/>
+                  <ellipse class="flame" cx="68" cy="17" rx="4" ry="7" fill="#F2B705"/>
+                </g>
+              </svg>
+              <div class="tap-hint" id="tapHint">tap the candles to blow them out</div>
+            </div>
+            <div class="reveal-msg" id="revealMsg">Happy Birthday, Aarav! 🎉<br><span style="font-weight:400;font-size:0.85rem;color:var(--muted);">— from all of us who love you</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>Three steps, done today.</h2>
+        <p>No design tool, no account to set up. You tell us about them — we build it.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Pay to start</h3>
+          <p>Choose the birthday page, pay ₹249, and you'll land straight on a short WhatsApp form.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Tell us about them</h3>
+          <p>Their name, a few photos, your message, and a song if you want one playing in the background.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Get your private link</h3>
+          <p>We build their page and send you a private link within a few hours — share it on WhatsApp, or print the QR.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="whats-inside">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">What they'll open</span>
+        <h2>A page built around them, not a template with their name pasted in.</h2>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <div class="icon">🎂</div>
+          <h3>A candle they get to blow out</h3>
+          <p>Their surprise opens with a small ritual — light the candles, then reveal what's waiting underneath.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">🖼️</div>
+          <h3>Photos that mean something</h3>
+          <p>A gallery built from photos you choose — not stock icons, the actual memories you send us.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">💌</div>
+          <h3>Your letter, in your words</h3>
+          <p>Whatever you want to say, laid out like it was written for a page — not a caption.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">🎵</div>
+          <h3>Their song, playing quietly</h3>
+          <p>Send us a track link and it plays softly in the background while they scroll.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="section-head" style="margin:0 auto 52px; text-align:center;">
+        <span class="eyebrow" style="justify-content:center;">Pricing</span>
+        <h2>One page, one price, no surprises for you either.</h2>
+      </div>
+      <div class="pricing-card">
+        <div class="plan-name">Birthday Page</div>
+        <div class="amount"><sup>₹</sup>249</div>
+        <div class="amount-note">one-time, per page</div>
+        <ul class="pricing-list">
+          <li>A private, unguessable link — never listed or searchable</li>
+          <li>Photo gallery, letter, and background song</li>
+          <li>Delivered same day, usually within a few hours</li>
+          <li>Works on any phone, no app needed</li>
+        </ul>
+        <a href="#" class="btn-primary btn-block" id="payCta">Pay ₹249 &amp; start</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head" style="margin:0 auto 40px; text-align:center;">
+        <span class="eyebrow" style="justify-content:center;">Good questions</span>
+        <h2>Before you send it</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Will they need to install anything?</summary>
+          <p>No. It opens in any phone or desktop browser, just like any web page. Nothing to download.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is the link private?</summary>
+          <p>Yes. Each page gets a random, unguessable link — it's never listed anywhere. Only people you send it to can open it.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How long does delivery take?</summary>
+          <p>Most pages are ready within a few hours of sending us your details. If you need it for a specific time, tell us on WhatsApp and we'll prioritise it.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I make changes after I've paid?</summary>
+          <p>Yes — send us corrections on WhatsApp before delivery and we'll adjust it. Once it's delivered, small edits are still possible within 48 hours.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div class="logo" style="font-size:1.1rem;">Jashn<span class="dot">.</span></div>
+    <div class="footer-links">
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="footer-note">Made with care, one page at a time.</div>
+  </div>
+</footer>
+
+<script>
+  // Candle blow interaction + confetti reveal
+  const candleWrap = document.getElementById('candleWrap');
+  const flameGroup = document.getElementById('flameGroup');
+  const phoneScreen = document.querySelector('.phone-screen');
+  const tapHint = document.getElementById('tapHint');
+  const revealMsg = document.getElementById('revealMsg');
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let blown = false;
+
+  function sizeCanvas(){
+    canvas.width = phoneScreen.clientWidth;
+    canvas.height = phoneScreen.clientHeight;
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+
+  function burstConfetti(){
+    const colors = ['#F2B705','#FF5D8F','#F7D154','#FFFFFF'];
+    const particles = Array.from({length:60}, () => ({
+      x: canvas.width/2,
+      y: canvas.height*0.4,
+      vx: (Math.random()-0.5)*8,
+      vy: (Math.random()-1.2)*8,
+      size: 3+Math.random()*4,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*360,
+      life: 0
+    }));
+    let frame = 0;
+    function tick(){
+      frame++;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      particles.forEach(p=>{
+        p.vy += 0.22;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += 6;
+        p.life++;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, 1 - frame/70);
+        ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+        ctx.restore();
+      });
+      if(frame < 70){
+        requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+      }
+    }
+    tick();
+  }
+
+  candleWrap.addEventListener('click', () => {
+    if(blown) return;
+    blown = true;
+    candleWrap.classList.add('blown');
+    phoneScreen.classList.add('revealed');
+    burstConfetti();
+  });
+
+  // Payment CTA placeholder — swap href for the real Cosmofeed/Razorpay link
+  document.getElementById('payCta').addEventListener('click', (e) => {
+    e.preventDefault();
+    alert('Payment link not connected yet — swap the href on #payCta with your live Cosmofeed/Razorpay link.');
+  });
+</script>
+
+</body>
+</html>
