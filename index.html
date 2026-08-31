@@ -63,6 +63,7 @@
   }
   nav{
     display:flex; align-items:center; justify-content:space-between;
+    gap:16px;
     padding:18px 24px;
     max-width:1120px; margin:0 auto;
   }
@@ -73,15 +74,24 @@
   }
   .logo .dot{color:var(--gold);}
   .nav-cta{
-    background:var(--gold);
-    color:var(--bg);
-    font-weight:600;
-    font-size:0.92rem;
-    padding:10px 20px;
+    background:#25D366;
+    color:#0B3B22;
+    font-weight:700;
+    font-size:0.9rem;
+    padding:10px 18px 10px 14px;
     border-radius:999px;
+    display:inline-flex; align-items:center; gap:8px;
+    margin-left:24px;
+    flex-shrink:0;
+    white-space:nowrap;
     transition:transform .15s ease, box-shadow .15s ease;
   }
-  .nav-cta:hover{transform:translateY(-1px); box-shadow:0 8px 20px rgba(242,183,5,0.25);}
+  .nav-cta:hover{transform:translateY(-1px); box-shadow:0 8px 20px rgba(37,211,102,0.3);}
+  .nav-cta svg{width:18px; height:18px; flex-shrink:0;}
+  @media (max-width:480px){
+    .nav-cta{padding:9px 14px 9px 11px; font-size:0.82rem; gap:6px;}
+    .nav-cta svg{width:16px; height:16px;}
+  }
 
   /* ---------- hero ---------- */
   .hero{position:relative; z-index:1; padding:64px 0 40px;}
@@ -207,7 +217,7 @@
   .showcase-head h2{font-size:clamp(1.7rem, 3.4vw, 2.3rem);}
   .moments{
     display:grid;
-    grid-template-columns:repeat(4,1fr);
+    grid-template-columns:repeat(3,1fr);
     gap:16px;
   }
   .moment{
@@ -220,7 +230,8 @@
   }
   .moment:hover{transform:translateY(-4px); border-color:rgba(242,183,5,0.4);}
   .moment .icon{font-size:1.9rem; margin-bottom:12px;}
-  .moment .label{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; font-size:0.98rem;}
+  .moment .label{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; font-size:0.98rem; margin-bottom:6px;}
+  .moment .desc{color:var(--muted); font-size:0.85rem;}
 
   /* ---------- pricing ---------- */
   .pricing-card{
@@ -259,6 +270,35 @@
   .faq-item[open] summary::after{transform:rotate(45deg);}
   .faq-item p{color:var(--muted); margin-top:10px; font-size:0.9rem;}
 
+  /* ---------- reviews marquee ---------- */
+  .reviews-section{padding-bottom:20px;}
+  .marquee-track{
+    display:flex; gap:18px;
+    width:max-content;
+    animation:scroll-rtl 32s linear infinite;
+  }
+  .marquee-viewport{
+    overflow:hidden;
+    mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  @keyframes scroll-rtl{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-50%);}
+  }
+  .review-card{
+    flex:0 0 auto;
+    width:280px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+  }
+  .review-card .stars{color:var(--gold-soft); font-size:0.9rem; margin-bottom:10px;}
+  .review-card p{font-size:0.9rem; color:var(--cream); margin-bottom:14px;}
+  .review-card .who{font-size:0.82rem; color:var(--muted); font-weight:600;}
+  .marquee-track:hover{animation-play-state:paused;}
+
   footer{border-top:1px solid var(--line); padding:40px 0; position:relative; z-index:1;}
   .footer-row{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;}
   .footer-note{color:var(--muted); font-size:0.85rem;}
@@ -287,7 +327,10 @@
 <header>
   <nav class="wrap">
     <div class="logo">Jashn<span class="dot">.</span></div>
-    <a href="#pricing" class="nav-cta">Get started</a>
+    <a href="https://wa.me/91XXXXXXXXXX" class="nav-cta" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="#0B3B22"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.28-1.38a9.9 9.9 0 0 0 4.76 1.21h.01c5.46 0 9.9-4.45 9.9-9.91C21.96 6.45 17.5 2 12.04 2Zm5.8 14.02c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.15-4.94-4.35-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2 .9 2.15.07.15.12.32.02.52-.1.2-.15.32-.3.5-.14.17-.3.38-.43.51-.14.14-.29.29-.13.57.17.29.75 1.24 1.62 2 1.11.99 2.05 1.3 2.34 1.44.29.15.46.13.63-.05.17-.19.72-.84.92-1.13.19-.29.39-.24.65-.14.27.1 1.7.8 1.99.95.29.14.48.21.55.33.07.12.07.7-.17 1.38Z"/></svg>
+      WhatsApp
+    </a>
   </nav>
 </header>
 
@@ -335,12 +378,16 @@
   <section class="statement">
     <div class="wrap">
       <div class="rule"></div>
-      <h2>A message gets read once. <em>A page gets opened again.</em></h2>
+      <h2>Everyone will wish them today. <em>You're about to give them something they'll open again and again.</em></h2>
     </div>
   </section>
 
   <section id="how">
     <div class="wrap">
+      <div class="showcase-head">
+        <span class="eyebrow" style="justify-content:center;">How it works</span>
+        <h2>3 steps to their gift</h2>
+      </div>
       <div class="steps-strip">
         <div class="step">
           <div class="emoji">💳</div>
@@ -348,9 +395,9 @@
           <p>₹249, takes a minute</p>
         </div>
         <div class="step">
-          <div class="emoji">💬</div>
-          <h3>Tell us on WhatsApp</h3>
-          <p>Their name, photos, your words</p>
+          <div class="emoji">🎨</div>
+          <h3>Customize your gift</h3>
+          <p>Very easily — photos, words, song</p>
         </div>
         <div class="step">
           <div class="emoji">🔗</div>
@@ -364,14 +411,16 @@
   <section id="whats-inside">
     <div class="wrap">
       <div class="showcase-head">
-        <span class="eyebrow" style="justify-content:center;">Inside their page</span>
-        <h2>Four moments, built around them</h2>
+        <span class="eyebrow" style="justify-content:center;">Inside their gift</span>
+        <h2>Six moments, built around them</h2>
       </div>
       <div class="moments">
-        <div class="moment"><div class="icon">🎂</div><div class="label">Blow the candles</div></div>
-        <div class="moment"><div class="icon">🖼️</div><div class="label">Their photos</div></div>
-        <div class="moment"><div class="icon">💌</div><div class="label">Your letter</div></div>
-        <div class="moment"><div class="icon">🎵</div><div class="label">Their song</div></div>
+        <div class="moment"><div class="icon">🎁</div><div class="label">3D gift box</div><div class="desc">A realistic gift they tap to open</div></div>
+        <div class="moment"><div class="icon">🔒</div><div class="label">Secret PIN</div><div class="desc">Lock it behind a private code</div></div>
+        <div class="moment"><div class="icon">💕</div><div class="label">Photo memories</div><div class="desc">Your favourite moments together</div></div>
+        <div class="moment"><div class="icon">🎉</div><div class="label">A festive centerpiece</div><div class="desc">A birthday cake to blow out, or a champagne toast</div></div>
+        <div class="moment"><div class="icon">🧩</div><div class="label">A playful game</div><div class="desc">A puzzle or match they solve to continue</div></div>
+        <div class="moment"><div class="icon">💌</div><div class="label">Handwritten letter</div><div class="desc">Your words, written just for them</div></div>
       </div>
     </div>
   </section>
@@ -388,8 +437,35 @@
     </div>
   </section>
 
+  <section class="reviews-section">
+    <div class="wrap">
+      <div class="showcase-head" style="margin-bottom:34px;">
+        <span class="eyebrow" style="justify-content:center;">Loved by first-time gifters</span>
+        <h2>What people are saying</h2>
+      </div>
+    </div>
+    <div class="marquee-viewport">
+      <div class="marquee-track" id="marqueeTrack">
+        <div class="review-card"><div class="stars">★★★★★</div><p>"She thought it was a joke till she tapped the gift box. Cried for two minutes straight."</p><div class="who">— Rohit, Jaipur</div></div>
+        <div class="review-card"><div class="stars">★★★★★</div><p>"Took me 10 minutes to fill the form, delivered same evening. Worth every rupee."</p><div class="who">— Ananya, Pune</div></div>
+        <div class="review-card"><div class="stars">★★★★★</div><p>"The secret PIN part made it feel like a real gift, not just a webpage."</p><div class="who">— Kabir, Bhilwara</div></div>
+        <div class="review-card"><div class="stars">★★★★★</div><p>"Sent it to my best friend abroad — she said it was better than a real gift."</p><div class="who">— Meher, Delhi</div></div>
+        <div class="review-card"><div class="stars">★★★★★</div><p>"The candle-blow bit had my girlfriend actually blowing on her phone screen 😂"</p><div class="who">— Vivaan, Udaipur</div></div>
+        <div class="review-card"><div class="stars">★★★★★</div><p>"She thought it was a joke till she tapped the gift box. Cried for two minutes straight."</p><div class="who">— Rohit, Jaipur</div></div>
+        <div class="review-card"><div class="stars">★★★★★</div><p>"Took me 10 minutes to fill the form, delivered same evening. Worth every rupee."</p><div class="who">— Ananya, Pune</div></div>
+        <div class="review-card"><div class="stars">★★★★★</div><p>"The secret PIN part made it feel like a real gift, not just a webpage."</p><div class="who">— Kabir, Bhilwara</div></div>
+        <div class="review-card"><div class="stars">★★★★★</div><p>"Sent it to my best friend abroad — she said it was better than a real gift."</p><div class="who">— Meher, Delhi</div></div>
+        <div class="review-card"><div class="stars">★★★★★</div><p>"The candle-blow bit had my girlfriend actually blowing on her phone screen 😂"</p><div class="who">— Vivaan, Udaipur</div></div>
+      </div>
+    </div>
+  </section>
+
   <section id="faq">
     <div class="wrap">
+      <div class="showcase-head" style="margin-bottom:34px;">
+        <span class="eyebrow" style="justify-content:center;">Good questions</span>
+        <h2>Before you send it</h2>
+      </div>
       <div class="faq-list">
         <details class="faq-item" open>
           <summary>Do they need to install anything?</summary>
