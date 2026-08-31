@@ -10,9 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#1B0E23; --bg-panel:#271433; --bg-panel-2:#331B44;
-    --gold:#F2B705; --gold-soft:#F7D154; --pink:#FF5D8F;
-    --cream:#FCF2E2; --muted:#C7B6D6; --line:rgba(252,242,226,0.12);
+    --bg:#170F1F; --bg-panel:#241531; --bg-panel-2:#32203F;
+    --gold:#F0B429; --gold-soft:#F6CE6E; --pink:#FF7092;
+    --cream:#FBF1DE; --muted:#BFAECF; --line:rgba(251,241,222,0.10);
     --radius:20px;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -20,6 +20,18 @@
   body{background:var(--bg); color:var(--cream); font-family:'Inter',sans-serif; line-height:1.5;}
   h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; letter-spacing:-0.02em;}
   .wrap{max-width:520px; margin:0 auto; padding:0 24px;}
+
+  .ambient{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .ambient span{
+    position:absolute; width:5px; height:5px; border-radius:50%;
+    background:var(--gold-soft); box-shadow:0 0 12px 3px rgba(246,206,110,0.55);
+    opacity:0.55; animation:drift 14s ease-in-out infinite;
+  }
+  .ambient span:nth-child(odd){ background:var(--pink); box-shadow:0 0 12px 3px rgba(255,112,146,0.45); }
+  @keyframes drift{
+    0%,100%{ transform:translateY(0) translateX(0); opacity:0.35; }
+    50%{ transform:translateY(-26px) translateX(10px); opacity:0.75; }
+  }
 
   .preview-bar{
     position:sticky; top:0; z-index:50;
@@ -34,7 +46,7 @@
   .preview-bar a{color:var(--muted); text-decoration:none; border-bottom:1px dashed var(--muted);}
   .preview-bar a:hover{color:var(--cream);}
 
-  section{padding:70px 0; text-align:center; border-bottom:1px solid var(--line);}
+  section{padding:70px 0; text-align:center; border-bottom:1px solid var(--line); position:relative; z-index:1;}
   section:last-of-type{border-bottom:none;}
   .eyebrow{
     display:block; font-size:0.78rem; font-weight:600; color:var(--pink);
@@ -122,6 +134,8 @@
 </style>
 </head>
 <body>
+
+<div class="ambient" id="ambient"></div>
 
 <div class="preview-bar">
   <span class="tag">👀 Sample preview — not editable</span>
@@ -242,6 +256,18 @@
 </section>
 
 <script>
+  // ambient floating lights
+  const ambient = document.getElementById('ambient');
+  const lightCount = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 22;
+  for (let i = 0; i < lightCount; i++){
+    const dot = document.createElement('span');
+    dot.style.left = Math.random() * 100 + 'vw';
+    dot.style.top = Math.random() * 100 + 'vh';
+    dot.style.animationDelay = (Math.random() * 8) + 's';
+    dot.style.animationDuration = (10 + Math.random() * 8) + 's';
+    ambient.appendChild(dot);
+  }
+
   // gift box
   const giftBox = document.getElementById('giftBox');
   const boxHint = document.getElementById('boxHint');
