@@ -134,6 +134,16 @@
   .btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 28px rgba(242,183,5,0.3);}
   .price-tag{font-size:0.88rem; color:var(--muted);}
   .price-tag strong{color:var(--cream);}
+  .demo-link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:0.85rem; color:var(--muted);
+    border-bottom:1px dashed var(--muted);
+    padding-bottom:2px;
+    margin-top:16px;
+    transition:color .2s ease, border-color .2s ease;
+  }
+  .demo-link:hover{color:var(--gold-soft); border-color:var(--gold-soft);}
+  .pricing-card .demo-link{margin-top:16px; justify-content:center; width:100%;}
 
   .phone-stage{display:flex; justify-content:center; perspective:1000px;}
   .phone{
@@ -345,6 +355,7 @@
           <a href="#pricing" class="btn-primary">Create their surprise →</a>
           <span class="price-tag">From <strong>₹249</strong> · ready today</span>
         </div>
+        <a href="demo.html" class="demo-link" target="_blank" rel="noopener">👀 See demo — a live sample, not editable</a>
       </div>
 
       <div class="phone-stage">
@@ -433,6 +444,7 @@
         <div class="amount-note">one-time</div>
         <div class="amount-line">Private link · same-day delivery · works on any phone</div>
         <a href="#" class="btn-primary btn-block" id="payCta">Pay ₹249 &amp; start</a>
+        <a href="demo.html" class="demo-link" target="_blank" rel="noopener">👀 See demo — a live sample, not editable</a>
       </div>
     </div>
   </section>
