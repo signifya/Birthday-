@@ -581,7 +581,27 @@
 
   document.getElementById('payCta').addEventListener('click', (e) => {
     e.preventDefault();
-    alert('Payment link not connected yet — swap the href on #payCta with your live Cosmofeed/Razorpay link.');
+    // TEMPORARY: skips real payment and creates a gift directly, so the full
+    // flow (build → link → view) can be tested end to end today. Once your
+    // Cosmofeed/Razorpay webhook is wired up, THAT should call /api/create-gift
+    // after payment succeeds — this button should then just link to your
+    // payment page instead of calling the API directly.
+    const btn = e.target;
+    btn.textContent = 'Setting things up…';
+    fetch('/api/create-gift', { method:'POST' })
+      .then(r => r.json())
+      .then(data => {
+        if(data.token){
+          window.location.href = `build.html?t=${data.token}`;
+        } else {
+          btn.textContent = 'Pay ₹249 & start';
+          alert('Something went wrong — try again.');
+        }
+      })
+      .catch(() => {
+        btn.textContent = 'Pay ₹249 & start';
+        alert('Something went wrong — try again.');
+      });
   });
 </script>
 

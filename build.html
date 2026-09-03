@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customize their gift — Jashn</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#170F1F; --bg-panel:#241531; --bg-panel-2:#32203F;
+    --gold:#F0B429; --gold-soft:#F6CE6E; --pink:#FF7092;
+    --cream:#FBF1DE; --muted:#BFAECF; --line:rgba(251,241,222,0.14);
+    --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg); color:var(--cream); font-family:'Inter',sans-serif; line-height:1.5; padding-bottom:60px;}
+  h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; letter-spacing:-0.02em;}
+  .wrap{max-width:560px; margin:0 auto; padding:0 20px;}
+  a{color:inherit;}
+
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    background:rgba(23,15,31,0.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    padding:16px 20px;
+    text-align:center;
+  }
+  .topbar .logo{font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:1.15rem;}
+  .topbar .logo .dot{color:var(--gold);}
+  .status-note{font-size:0.82rem; color:var(--muted); margin-top:4px;}
+
+  main{padding:32px 0;}
+  .intro{margin-bottom:28px;}
+  .intro h1{font-size:1.5rem; margin-bottom:8px;}
+  .intro p{color:var(--muted); font-size:0.95rem;}
+
+  .field{margin-bottom:24px;}
+  .field label{display:block; font-weight:600; font-size:0.92rem; margin-bottom:8px;}
+  .field .hint{font-size:0.8rem; color:var(--muted); margin-bottom:8px;}
+  .field input[type="text"], .field textarea{
+    width:100%; background:var(--bg-panel); border:1px solid var(--line);
+    border-radius:12px; padding:12px 14px; color:var(--cream); font-family:'Inter',sans-serif;
+    font-size:0.95rem;
+  }
+  .field input:focus, .field textarea:focus{outline:2px solid var(--gold-soft); border-color:var(--gold-soft);}
+  .field textarea{min-height:110px; resize:vertical;}
+
+  .radio-row{display:flex; gap:12px;}
+  .radio-pill{
+    flex:1; text-align:center; padding:12px; border-radius:12px;
+    background:var(--bg-panel); border:1px solid var(--line); cursor:pointer;
+    font-size:0.9rem; transition:border-color .2s ease;
+  }
+  .radio-pill input{display:none;}
+  .radio-pill.active{border-color:var(--gold-soft); background:rgba(246,206,110,0.1);}
+
+  .photo-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px;}
+  .photo-slot{
+    aspect-ratio:1; border-radius:12px; background:var(--bg-panel);
+    border:1px dashed var(--line); display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden; cursor:pointer; font-size:1.4rem; color:var(--muted);
+  }
+  .photo-slot img{width:100%; height:100%; object-fit:cover;}
+  .photo-slot.uploading{opacity:0.5;}
+  #photoInput{display:none;}
+
+  .game-option-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .game-option-row input[type="text"]{flex:1;}
+  .game-option-row input[type="radio"]{width:20px; height:20px; accent-color:var(--gold-soft);}
+
+  .btn-primary{
+    width:100%; background:linear-gradient(135deg, var(--gold-soft), var(--gold));
+    color:#241304; font-weight:700; font-size:1rem; padding:16px; border-radius:999px;
+    border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-primary:disabled{opacity:0.5; cursor:not-allowed;}
+  .btn-secondary{
+    width:100%; background:transparent; color:var(--muted); font-size:0.9rem;
+    padding:12px; border:1px solid var(--line); border-radius:999px; margin-top:10px;
+    cursor:pointer; text-align:center; display:block;
+  }
+
+  .save-msg{font-size:0.85rem; margin-top:12px; text-align:center; min-height:1.2em;}
+  .save-msg.error{color:var(--pink);}
+  .save-msg.ok{color:var(--gold-soft);}
+
+  .state-screen{text-align:center; padding:80px 20px;}
+  .state-screen h2{font-size:1.3rem; margin-bottom:10px;}
+  .state-screen p{color:var(--muted); font-size:0.95rem;}
+
+  .success-screen{text-align:center; padding:20px 0;}
+  .success-screen h2{font-size:1.4rem; margin-bottom:10px;}
+  .success-screen p{color:var(--muted); font-size:0.92rem; margin-bottom:24px;}
+  .link-box{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:14px;
+    padding:14px 16px; font-size:0.85rem; word-break:break-all; margin-bottom:16px;
+    color:var(--gold-soft);
+  }
+  #qrCanvas{margin:0 auto 20px; border-radius:12px;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Jashn<span class="dot">.</span></div>
+  <div class="status-note" id="statusNote">Loading your gift…</div>
+</div>
+
+<main class="wrap">
+  <div id="loadingState" class="state-screen">
+    <h2>Loading…</h2>
+  </div>
+
+  <div id="errorState" class="state-screen hidden">
+    <h2 id="errorTitle">This link isn't valid</h2>
+    <p id="errorDesc">Double-check the link, or reach out on WhatsApp if you think this is a mistake.</p>
+  </div>
+
+  <form id="giftForm" class="hidden">
+    <div class="intro">
+      <h1>Let's build their gift</h1>
+      <p>Fill this in — you can preview it before it's final. You get up to 2 edits.</p>
+    </div>
+
+    <div class="field">
+      <label>Their name</label>
+      <input type="text" id="recipientName" placeholder="e.g. Aarav" required>
+    </div>
+
+    <div class="field">
+      <label>Secret PIN (4 digits)</label>
+      <div class="hint">Only people who know this can open the gift.</div>
+      <input type="text" id="pin" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="1234" required>
+    </div>
+
+    <div class="field">
+      <label>Photos (up to 6)</label>
+      <div class="hint">Tap a slot to upload. Photos are compressed automatically.</div>
+      <div class="photo-grid" id="photoGrid"></div>
+      <input type="file" id="photoInput" accept="image/*">
+    </div>
+
+    <div class="field">
+      <label>The centerpiece</label>
+      <div class="radio-row">
+        <label class="radio-pill active" data-value="cake">
+          <input type="radio" name="festive" value="cake" checked> 🎂 Cake to blow out
+        </label>
+        <label class="radio-pill" data-value="champagne">
+          <input type="radio" name="festive" value="champagne"> 🥂 Champagne toast
+        </label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>A playful question (for their little game)</label>
+      <div class="hint">Any question — three options, mark the right one.</div>
+      <input type="text" id="gameQuestion" placeholder="e.g. Where did we first meet?" style="margin-bottom:10px;">
+      <div class="game-option-row">
+        <input type="radio" name="correctOption" value="0" checked>
+        <input type="text" id="gameOpt0" placeholder="Option 1">
+      </div>
+      <div class="game-option-row">
+        <input type="radio" name="correctOption" value="1">
+        <input type="text" id="gameOpt1" placeholder="Option 2">
+      </div>
+      <div class="game-option-row">
+        <input type="radio" name="correctOption" value="2">
+        <input type="text" id="gameOpt2" placeholder="Option 3">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Your letter</label>
+      <textarea id="letterText" placeholder="Write whatever you want them to read…" required></textarea>
+    </div>
+
+    <div class="field">
+      <label>Their song (optional)</label>
+      <div class="hint">Paste a YouTube link or a direct audio file link.</div>
+      <input type="text" id="songUrl" placeholder="https://...">
+    </div>
+
+    <button type="submit" class="btn-primary" id="submitBtn">Generate my link →</button>
+    <div class="save-msg" id="saveMsg"></div>
+  </form>
+
+  <div id="successState" class="success-screen hidden">
+    <h2>Their gift is ready 🎉</h2>
+    <p>Share this link with them — it's private and only for them.</p>
+    <canvas id="qrCanvas"></canvas>
+    <div class="link-box" id="finalLink"></div>
+    <button class="btn-primary" id="copyBtn">Copy link</button>
+    <a id="viewLink" class="btn-secondary" target="_blank">Open it myself</a>
+  </div>
+</main>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('t');
+
+  const loadingState = document.getElementById('loadingState');
+  const errorState = document.getElementById('errorState');
+  const giftForm = document.getElementById('giftForm');
+  const successState = document.getElementById('successState');
+  const statusNote = document.getElementById('statusNote');
+
+  let uploadedPhotos = []; // array of {url}
+
+  function showError(title, desc){
+    loadingState.classList.add('hidden');
+    giftForm.classList.add('hidden');
+    errorState.classList.remove('hidden');
+    document.getElementById('errorTitle').textContent = title;
+    document.getElementById('errorDesc').textContent = desc;
+  }
+
+  if(!token){
+    showError("Missing link", "This page needs a token in the URL, like build.html?t=xxxx.");
+  } else {
+    fetch(`/api/get-gift?token=${token}`)
+      .then(r => r.json().then(body => ({ status:r.status, body })))
+      .then(({status, body}) => {
+        loadingState.classList.add('hidden');
+        if(status === 404) return showError("This link isn't valid", "We couldn't find a gift for this link.");
+        if(status === 403) return showError("Payment not confirmed", "This link isn't active yet — check back after payment goes through.");
+        if(status === 410) return showError("This link has expired", "Customization closes 48 hours after purchase.");
+        const gift = body.gift;
+        if(gift.edit_count >= 2){
+          statusNote.textContent = "You've used both edits — here's the final version.";
+          document.getElementById('finalLink').textContent = window.location.origin + '/g.html?t=' + token;
+          document.getElementById('viewLink').href = window.location.origin + '/g.html?t=' + token;
+          giftForm.classList.add('hidden');
+          successState.classList.remove('hidden');
+          document.getElementById('copyBtn').style.display = 'none';
+          renderQR(window.location.origin + '/g.html?t=' + token);
+          return;
+        }
+        statusNote.textContent = `Edits remaining: ${2 - gift.edit_count} · link expires in 48h from purchase`;
+        // prefill if editing again
+        if(gift.recipient_name) document.getElementById('recipientName').value = gift.recipient_name;
+        if(gift.pin) document.getElementById('pin').value = gift.pin;
+        if(gift.letter_text) document.getElementById('letterText').value = gift.letter_text;
+        if(gift.song_url) document.getElementById('songUrl').value = gift.song_url;
+        if(gift.game_question) document.getElementById('gameQuestion').value = gift.game_question;
+        if(gift.game_options && gift.game_options.length){
+          document.getElementById('gameOpt0').value = gift.game_options[0] || '';
+          document.getElementById('gameOpt1').value = gift.game_options[1] || '';
+          document.getElementById('gameOpt2').value = gift.game_options[2] || '';
+        }
+        if(gift.photos && gift.photos.length){
+          uploadedPhotos = gift.photos.map(url => ({url}));
+        }
+        giftForm.classList.remove('hidden');
+        renderPhotoGrid();
+      })
+      .catch(() => showError("Something went wrong", "Refresh the page — if it keeps happening, message us on WhatsApp."));
+  }
+
+  // ---- photo grid ----
+  const photoGrid = document.getElementById('photoGrid');
+  const photoInput = document.getElementById('photoInput');
+  let activeSlot = null;
+
+  function renderPhotoGrid(){
+    photoGrid.innerHTML = '';
+    for(let i=0; i<6; i++){
+      const slot = document.createElement('div');
+      slot.className = 'photo-slot';
+      if(uploadedPhotos[i]){
+        slot.innerHTML = `<img src="${uploadedPhotos[i].url}">`;
+      } else {
+        slot.textContent = '+';
+      }
+      slot.addEventListener('click', () => {
+        activeSlot = i;
+        photoInput.click();
+      });
+      photoGrid.appendChild(slot);
+    }
+  }
+  renderPhotoGrid();
+
+  photoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const slotEl = photoGrid.children[activeSlot];
+    slotEl.classList.add('uploading');
+
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 1000;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const base64 = canvas.toDataURL('image/jpeg', 0.8);
+
+        fetch('/api/upload-photo', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ token, imageBase64: base64, filename: `slot${activeSlot}.jpg` })
+        })
+        .then(r => r.json())
+        .then(res => {
+          if(res.url){
+            uploadedPhotos[activeSlot] = { url: res.url };
+            renderPhotoGrid();
+          }
+          slotEl.classList.remove('uploading');
+        })
+        .catch(() => { slotEl.classList.remove('uploading'); });
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ---- festive radio pills ----
+  document.querySelectorAll('.radio-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.radio-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      pill.querySelector('input').checked = true;
+    });
+  });
+
+  // ---- submit ----
+  giftForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    const saveMsg = document.getElementById('saveMsg');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving…';
+
+    const payload = {
+      token,
+      recipient_name: document.getElementById('recipientName').value.trim(),
+      pin: document.getElementById('pin').value.trim(),
+      photos: uploadedPhotos.filter(Boolean).map(p => p.url),
+      festive_type: document.querySelector('input[name="festive"]:checked').value,
+      letter_text: document.getElementById('letterText').value.trim(),
+      song_url: document.getElementById('songUrl').value.trim(),
+      game_question: document.getElementById('gameQuestion').value.trim(),
+      game_options: [
+        document.getElementById('gameOpt0').value.trim(),
+        document.getElementById('gameOpt1').value.trim(),
+        document.getElementById('gameOpt2').value.trim()
+      ],
+      game_correct_index: parseInt(document.querySelector('input[name="correctOption"]:checked').value, 10)
+    };
+
+    fetch('/api/save-gift', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    })
+    .then(r => r.json().then(body => ({status:r.status, body})))
+    .then(({status, body}) => {
+      if(status !== 200){
+        saveMsg.textContent = body.error === 'edit_limit_reached'
+          ? "You've already used both edits."
+          : "Something went wrong — try again.";
+        saveMsg.className = 'save-msg error';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Generate my link →';
+        return;
+      }
+      const link = window.location.origin + '/g.html?t=' + token;
+      giftForm.classList.add('hidden');
+      successState.classList.remove('hidden');
+      document.getElementById('finalLink').textContent = link;
+      document.getElementById('viewLink').href = link;
+      renderQR(link);
+    })
+    .catch(() => {
+      saveMsg.textContent = "Network error — check your connection and try again.";
+      saveMsg.className = 'save-msg error';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Generate my link →';
+    });
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const link = document.getElementById('finalLink').textContent;
+    navigator.clipboard.writeText(link).then(() => {
+      const btn = document.getElementById('copyBtn');
+      const original = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => btn.textContent = original, 1500);
+    });
+  });
+
+  function renderQR(text){
+    const canvas = document.getElementById('qrCanvas');
+    QRCode.toCanvas(canvas, text, { width: 180, margin: 1, color: { dark:'#170F1F', light:'#FBF1DE' } });
+  }
+</script>
+
+</body>
+</html>
