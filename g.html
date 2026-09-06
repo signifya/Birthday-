@@ -3,372 +3,316 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A gift for you — Jashn</title>
+<title>A gift for you</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#170F1F; --bg-panel:#241531; --bg-panel-2:#32203F;
-    --gold:#F0B429; --gold-soft:#F6CE6E; --pink:#FF7092;
-    --cream:#FBF1DE; --muted:#BFAECF; --line:rgba(251,241,222,0.10);
-    --radius:20px;
+    --pink:#FBDCE0; --pink-2:#F7C6D0; --rose:#E85D7A; --rose-dark:#C23A5C;
+    --cream:#FFF8F2; --ink:#4A2E35; --muted:#9A7680; --gold:#F0B429;
+    --dark:#1F1017; --dark-2:#2B1720;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg); color:var(--cream); font-family:'Inter',sans-serif; line-height:1.5;}
-  h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif; font-weight:700; letter-spacing:-0.02em;}
-  .wrap{max-width:520px; margin:0 auto; padding:0 24px;}
-
-  .ambient{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
-  .ambient span{
-    position:absolute; width:5px; height:5px; border-radius:50%;
-    background:var(--gold-soft); box-shadow:0 0 12px 3px rgba(246,206,110,0.55);
-    opacity:0.55; animation:drift 14s ease-in-out infinite;
+  body{
+    font-family:'Quicksand',sans-serif; color:var(--ink);
+    background:var(--pink); overflow:hidden; height:100vh;
   }
-  .ambient span:nth-child(odd){ background:var(--pink); box-shadow:0 0 12px 3px rgba(255,112,146,0.45); }
-  @keyframes drift{
-    0%,100%{ transform:translateY(0) translateX(0); opacity:0.35; }
-    50%{ transform:translateY(-26px) translateX(10px); opacity:0.75; }
+  .script{font-family:'Caveat',cursive; font-weight:700;}
+  .bow-field{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+  .bow-field span{position:absolute; font-size:1.6rem; opacity:0.18; color:var(--rose);}
+  #confetti-canvas{position:fixed; inset:0; z-index:60; pointer-events:none;}
+
+  .slide{
+    position:fixed; inset:0; z-index:1;
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:32px 24px; background:var(--pink);
   }
+  .slide.active{display:flex;}
+  .slide.dark{background:var(--dark); color:#F3E7EC;}
 
-  .center-screen{
-    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:24px; position:relative; z-index:1;
+  .next-btn{
+    position:absolute; bottom:36px; right:28px;
+    background:var(--ink); color:#fff; font-family:'Quicksand',sans-serif; font-weight:700;
+    font-size:0.9rem; padding:11px 24px; border-radius:999px; border:none; cursor:pointer;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
   }
-  .center-screen h2{font-size:1.4rem; margin-bottom:10px;}
-  .center-screen p{color:var(--muted); font-size:0.95rem; max-width:38ch;}
+  .slide.dark .next-btn{background:var(--gold); color:var(--dark);}
+  .eyebrow{font-size:0.8rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--rose); font-weight:700; margin-bottom:10px;}
+  .mascot{font-size:3.2rem; margin-bottom:6px;}
 
-  .pin-inputs{display:flex; gap:10px; justify-content:center; margin:24px 0;}
-  .pin-inputs input{
-    width:48px; height:56px; text-align:center; font-size:1.4rem;
-    background:var(--bg-panel); border:1px solid var(--line); border-radius:12px;
-    color:var(--cream); font-family:'Bricolage Grotesque',sans-serif;
+  /* pin slide */
+  #slidePin h1{font-size:1.6rem; margin-bottom:6px;}
+  #slidePin p{color:var(--muted); font-size:0.95rem; margin-bottom:22px;}
+  .heart-pad{display:grid; grid-template-columns:repeat(3,64px); gap:12px; margin-bottom:20px;}
+  .heart-key{
+    width:64px; height:58px; background:var(--rose); color:#fff; font-weight:700; font-size:1.2rem;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; border:none;
+    clip-path:path('M32 54 C6 36 0 20 10 9 C18 1 30 3 32 14 C34 3 46 1 54 9 C64 20 58 36 32 54Z');
+    transform:scale(1);
   }
-  .pin-inputs input:focus{outline:2px solid var(--gold-soft); border-color:var(--gold-soft);}
-  .btn{
-    background:linear-gradient(135deg, var(--gold-soft), var(--gold));
-    color:#241304; font-weight:700; font-size:0.95rem;
-    padding:14px 28px; border-radius:999px; border:none; cursor:pointer;
+  .heart-key:active{transform:scale(0.92);}
+  .pin-dots{display:flex; gap:12px; justify-content:center; margin-bottom:20px;}
+  .pin-dots span{
+    width:16px; height:16px; border-radius:50%; border:2px solid var(--rose); display:inline-block;
   }
-  .pin-error{color:var(--pink); font-size:0.85rem; margin-top:12px; min-height:1.2em;}
+  .pin-dots span.filled{background:var(--rose);}
+  .pin-error{color:var(--rose-dark); font-size:0.85rem; min-height:1.2em; margin-bottom:8px;}
 
-  section{padding:70px 0; text-align:center; border-bottom:1px solid var(--line); position:relative; z-index:1;}
-  section:last-of-type{border-bottom:none;}
-  .eyebrow{display:block; font-size:0.78rem; font-weight:600; color:var(--pink); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;}
-  h2.big{font-size:1.7rem; margin-bottom:12px;}
-  p.sub{color:var(--muted); font-size:0.95rem; margin-bottom:28px;}
+  /* bow photo slide */
+  .bow-photo-frame{
+    position:relative; width:260px; height:260px; border-radius:16px; overflow:hidden;
+    box-shadow:0 20px 40px rgba(0,0,0,0.15); margin:18px 0;
+  }
+  .bow-photo-frame img{width:100%; height:100%; object-fit:cover;}
+  .bow-ribbon{position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:2.6rem;}
+  #slideBow h1{font-size:1.9rem; max-width:280px;}
 
-  .gift-box{cursor:pointer; user-select:none; display:inline-block; -webkit-tap-highlight-color:transparent;}
-  .gift-box svg{width:140px; height:auto;}
-  .box-lid{transform-origin:20% 100%; transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
-  .opened .box-lid{transform:translateY(-30px) rotate(-25deg);}
-  .box-hint{font-size:0.85rem; color:var(--muted); margin-top:16px;}
-  .box-reveal{opacity:0; transform:translateY(10px); transition:opacity .4s ease, transform .4s ease; margin-top:18px;}
+  /* cake / champagne slide */
+  .float-hearts span{position:absolute; font-size:1.2rem; opacity:0.5; animation:floatUp 6s ease-in-out infinite;}
+  @keyframes floatUp{0%,100%{transform:translateY(0);} 50%{transform:translateY(-16px);}}
+  .cake-visual{font-size:5rem; margin:14px 0; cursor:pointer; user-select:none;}
+  .balloons-deco{font-size:1.8rem; letter-spacing:8px; margin-bottom:6px;}
+  #slideCake h1{font-size:2.1rem;}
+  #slideCake p{color:#D8C3CC; font-size:0.9rem; margin-top:6px;}
 
-  .photo-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:6px;}
-  .photo-tile{aspect-ratio:1; border-radius:14px; overflow:hidden; background:var(--bg-panel);}
-  .photo-tile img{width:100%; height:100%; object-fit:cover;}
+  /* balloon pop slide */
+  .balloon-row{display:flex; gap:22px; margin:26px 0;}
+  .balloon{
+    width:58px; height:70px; border-radius:50% 50% 50% 50% / 58% 58% 42% 42%;
+    cursor:pointer; position:relative; transition:transform .15s ease;
+  }
+  .balloon::after{content:""; position:absolute; bottom:-24px; left:50%; width:1px; height:24px; background:var(--muted);}
+  .balloon:nth-child(1){background:radial-gradient(circle at 30% 25%, #FF9FB5, var(--rose));}
+  .balloon:nth-child(2){background:radial-gradient(circle at 30% 25%, #FFE39B, var(--gold));}
+  .balloon:nth-child(3){background:radial-gradient(circle at 30% 25%, #C7B8FF, #8E6FE0);}
+  .balloon:nth-child(4){background:radial-gradient(circle at 30% 25%, #9FE3C8, #4EBF8F);}
+  .balloon.popped{transform:scale(0); opacity:0;}
+  #slideBalloons h1{font-size:1.6rem;}
 
-  .candle-wrap{cursor:pointer; display:inline-block; -webkit-tap-highlight-color:transparent;}
-  .cake{width:110px;}
-  .flame{transform-origin:50% 100%; animation:flicker 1.6s ease-in-out infinite;}
-  @keyframes flicker{0%,100%{transform:scaleY(1) rotate(-1deg);} 50%{transform:scaleY(1.15) rotate(2deg);}}
-  .blown .flame{animation:none; opacity:0; transition:opacity .25s ease;}
-  #confetti-canvas{position:fixed; inset:0; pointer-events:none; z-index:40;}
-  .champagne{font-size:4rem; cursor:pointer;}
+  /* compliment slide */
+  .bunting{display:flex; gap:4px; margin-bottom:24px;}
+  .flag{width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent; border-top:20px solid var(--rose);}
+  .flag:nth-child(3n+1){border-top-color:var(--gold);}
+  .flag:nth-child(3n+2){border-top-color:#8E6FE0;}
+  #slideCompliment h1{font-size:2rem; max-width:300px;}
 
-  .quiz-options{display:flex; flex-direction:column; gap:10px; max-width:320px; margin:0 auto;}
+  /* yes/no gag */
+  .gag-buttons{position:relative; width:280px; height:120px; margin-top:20px;}
+  .btn-yes, .btn-no{
+    position:absolute; padding:13px 26px; border-radius:999px; font-weight:700; font-size:0.95rem;
+    border:none; cursor:pointer;
+  }
+  .btn-yes{background:var(--rose); color:#fff; left:24px; top:40px;}
+  .btn-no{background:#fff; color:var(--ink); border:2px solid var(--rose); left:160px; top:40px; transition:left .18s ease, top .18s ease;}
+
+  /* polaroid slide */
+  .polaroid{
+    background:#fff; padding:14px 14px 42px; border-radius:6px; box-shadow:0 16px 34px rgba(0,0,0,0.18);
+    transform:rotate(-2deg); width:230px; margin:18px 0;
+  }
+  .polaroid img{width:100%; height:200px; object-fit:cover; border-radius:2px;}
+  .polaroid-caption{font-family:'Caveat',cursive; font-weight:700; font-size:1.3rem; margin-top:10px; color:var(--ink);}
+
+  /* gallery slide */
+  .gallery-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:320px; margin:16px 0;}
+  .gallery-grid img{width:100%; aspect-ratio:1; object-fit:cover; border-radius:12px;}
+
+  /* quiz slide */
+  .quiz-options{display:flex; flex-direction:column; gap:10px; max-width:300px; width:100%; margin-top:16px;}
   .quiz-options button{
-    background:var(--bg-panel); border:1px solid var(--line); color:var(--cream);
-    padding:14px 18px; border-radius:14px; font-size:0.95rem; text-align:left;
-    cursor:pointer;
+    background:#fff; border:2px solid var(--pink-2); color:var(--ink); font-family:'Quicksand',sans-serif;
+    font-weight:600; padding:13px 16px; border-radius:14px; cursor:pointer; font-size:0.95rem;
   }
-  .quiz-options button.correct{background:rgba(242,183,5,0.15); border-color:var(--gold-soft);}
-  .quiz-result{margin-top:16px; font-size:0.9rem; color:var(--gold-soft); min-height:1.2em;}
+  .quiz-options button.correct{border-color:var(--rose); background:#FFE9EE;}
+  .quiz-result{font-size:0.9rem; color:var(--rose-dark); margin-top:10px; min-height:1.2em;}
 
-  .letter{max-width:420px; margin:0 auto; background:var(--bg-panel); border:1px solid var(--line);
-    border-radius:var(--radius); padding:32px 26px; text-align:left; font-size:0.98rem; color:var(--cream); white-space:pre-line;}
+  /* letter slide */
+  .letter-card{
+    background:#fff; border-radius:20px; padding:26px 22px 22px; max-width:320px;
+    box-shadow:0 16px 34px rgba(0,0,0,0.12); position:relative; margin-top:34px;
+  }
+  .letter-mascot{position:absolute; top:-38px; left:50%; transform:translateX(-50%); font-size:2.6rem;}
+  .letter-card p{font-size:0.95rem; line-height:1.6; white-space:pre-line; text-align:left;}
 
-  audio{width:100%; max-width:380px; margin:0 auto; display:block;}
-  .hidden{display:none;}
+  /* final slide */
+  .filmstrip{
+    display:flex; align-items:center; background:repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 14px);
+    padding:10px 0; margin:16px 0; width:280px; position:relative;
+  }
+  .filmstrip-inner{flex:1; margin:0 14px; height:150px; overflow:hidden; border-radius:4px;}
+  .filmstrip-inner img{width:100%; height:100%; object-fit:cover;}
+  .love-letters{display:flex; flex-wrap:wrap; justify-content:center; gap:4px; margin:14px 0; max-width:320px;}
+  .love-letters span{
+    font-family:'Quicksand',sans-serif; font-weight:700; font-size:1.4rem; padding:4px 8px;
+    border-radius:4px; display:inline-block;
+  }
+  .final-mascot{font-size:2.4rem; margin-bottom:6px;}
+  audio{width:260px; margin-top:14px;}
+  .replay-note{font-size:0.8rem; color:var(--muted); margin-top:18px;}
+
+  .state-screen{position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; background:var(--pink); z-index:5;}
+  .state-screen h2{font-size:1.3rem; margin-bottom:8px;}
+  .state-screen p{color:var(--muted); font-size:0.9rem; max-width:36ch;}
+  .hidden{display:none !important;}
 </style>
 </head>
 <body>
 
-<div class="ambient" id="ambient"></div>
+<div class="bow-field" id="bowField"></div>
 <canvas id="confetti-canvas"></canvas>
 
-<div id="loadingScreen" class="center-screen">
-  <h2>Loading…</h2>
+<div id="loadingScreen" class="state-screen">
+  <h2>Loading your gift…</h2>
 </div>
 
-<div id="errorScreen" class="center-screen hidden">
+<div id="errorScreen" class="state-screen hidden">
   <h2 id="errorTitle">This link isn't valid</h2>
   <p id="errorDesc">Check the link again, or ask whoever sent it to resend it.</p>
 </div>
 
-<div id="pinScreen" class="center-screen hidden">
-  <span class="eyebrow">Someone made this for you</span>
-  <h2>Enter the code to open it</h2>
-  <p>Ask the person who sent this link if you don't have it.</p>
-  <div class="pin-inputs">
-    <input maxlength="1" inputmode="numeric" pattern="[0-9]">
-    <input maxlength="1" inputmode="numeric" pattern="[0-9]">
-    <input maxlength="1" inputmode="numeric" pattern="[0-9]">
-    <input maxlength="1" inputmode="numeric" pattern="[0-9]">
-  </div>
-  <button class="btn" id="unlockBtn">Unlock 🔓</button>
+<!-- SLIDE: PIN -->
+<div class="slide" id="slidePin">
+  <div class="mascot">🐼</div>
+  <h1 class="script" style="font-size:2rem;">Little Surprise Awaits You</h1>
+  <p>Enter the passcode to open it</p>
+  <div class="pin-dots" id="pinDots"></div>
   <div class="pin-error" id="pinError"></div>
+  <div class="heart-pad" id="heartPad"></div>
 </div>
 
-<main id="giftContent" class="hidden">
-  <section>
-    <div class="wrap">
-      <span class="eyebrow">A gift, waiting for you</span>
-      <h2 class="big" id="giftBoxHeading">Tap to open</h2>
-      <div class="gift-box" id="giftBox">
-        <svg viewBox="0 0 140 130" fill="none">
-          <rect x="20" y="55" width="100" height="65" rx="10" fill="#5E3475"/>
-          <rect x="55" y="55" width="30" height="65" fill="#8850A8"/>
-          <g class="box-lid">
-            <rect x="12" y="38" width="116" height="26" rx="8" fill="#FF7092"/>
-            <rect x="55" y="38" width="30" height="26" fill="#F0B429"/>
-            <path d="M70 38 C55 20 35 24 40 8 C55 8 65 25 70 38Z" fill="#F0B429"/>
-            <path d="M70 38 C85 20 105 24 100 8 C85 8 75 25 70 38Z" fill="#F6CE6E"/>
-          </g>
-        </svg>
-      </div>
-      <div class="box-hint" id="boxHint">tap to open</div>
-      <div class="box-reveal" id="boxReveal"><h2 class="big" id="forName"></h2></div>
-    </div>
-  </section>
+<!-- SLIDE: bow photo -->
+<div class="slide" id="slideBow">
+  <div class="eyebrow">Happy Birthday</div>
+  <div class="bow-photo-frame" id="bowPhotoFrame">
+    <div class="bow-ribbon">🎀</div>
+    <img id="bowPhotoImg" src="">
+  </div>
+  <h1 class="script" id="bowHeading">Happy Birthday!</h1>
+  <button class="next-btn" data-next>Next</button>
+</div>
 
-  <section id="photoSection">
-    <div class="wrap">
-      <span class="eyebrow">Photo memories</span>
-      <h2 class="big">Moments together</h2>
-      <div class="photo-grid" id="photoGrid"></div>
-    </div>
-  </section>
+<!-- SLIDE: cake / champagne (dark) -->
+<div class="slide dark" id="slideCake">
+  <div class="float-hearts" id="floatHearts"></div>
+  <div class="balloons-deco">🎈🎈🎈</div>
+  <h1 class="script" id="cakeHeading">Happy Birthday</h1>
+  <div class="cake-visual" id="cakeVisual">🎂</div>
+  <p id="cakeHint">tap to blow out the candles</p>
+  <button class="next-btn hidden" data-next id="cakeNextBtn">Next</button>
+</div>
 
-  <section>
-    <div class="wrap" id="centerpieceWrap">
-      <span class="eyebrow">A festive centerpiece</span>
-      <h2 class="big" id="centerpieceHeading">Blow out the candles</h2>
-    </div>
-  </section>
+<!-- SLIDE: balloon pop -->
+<div class="slide" id="slideBalloons">
+  <h1 class="script">Pop all 4 balloons</h1>
+  <div class="balloon-row" id="balloonRow">
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+  </div>
+  <button class="next-btn hidden" data-next id="balloonNextBtn">Next</button>
+</div>
 
-  <section id="gameSection">
-    <div class="wrap">
-      <span class="eyebrow">One playful thing before the letter</span>
-      <h2 class="big" id="gameQuestionText"></h2>
-      <div class="quiz-options" id="quizOptions"></div>
-      <div class="quiz-result" id="quizResult"></div>
-    </div>
-  </section>
+<!-- SLIDE: compliment -->
+<div class="slide" id="slideCompliment">
+  <div class="bunting" id="bunting"></div>
+  <div class="mascot">🐼</div>
+  <h1 class="script" id="complimentText">You are so special</h1>
+  <button class="next-btn" data-next>Next</button>
+</div>
 
-  <section>
-    <div class="wrap">
-      <span class="eyebrow">Just for you</span>
-      <h2 class="big">The letter</h2>
-      <div class="letter" id="letterBox"></div>
-    </div>
-  </section>
+<!-- SLIDE: yes/no gag -->
+<div class="slide" id="slideGag">
+  <h1 class="script" style="font-size:2rem;">Do you want to open your gift?</h1>
+  <div class="gag-buttons">
+    <button class="btn-yes" id="gagYes">Yes</button>
+    <button class="btn-no" id="gagNo">No</button>
+  </div>
+</div>
 
-  <section id="songSection">
-    <div class="wrap">
-      <span class="eyebrow">Playing quietly</span>
-      <h2 class="big">Their song for you</h2>
-      <audio controls id="songAudio"></audio>
-      <a id="songLink" target="_blank" style="display:none; color:var(--gold-soft); font-size:0.9rem;">Open song ↗</a>
-    </div>
-  </section>
-</main>
+<!-- SLIDE: polaroid -->
+<div class="slide" id="slidePolaroid">
+  <div class="eyebrow" id="polaroidCaption">Who is this beautiful?</div>
+  <div class="polaroid">
+    <img id="polaroidImg" src="">
+    <div class="polaroid-caption">❤</div>
+  </div>
+  <button class="next-btn" data-next>Next</button>
+</div>
+
+<!-- SLIDE: gallery -->
+<div class="slide" id="slideGallery">
+  <h1 class="script">A few more moments</h1>
+  <div class="gallery-grid" id="galleryGrid"></div>
+  <button class="next-btn" data-next>Next</button>
+</div>
+
+<!-- SLIDE: quiz -->
+<div class="slide" id="slideQuiz">
+  <div class="mascot">🐼</div>
+  <h1 class="script" id="quizQuestion" style="font-size:1.6rem;"></h1>
+  <div class="quiz-options" id="quizOptions"></div>
+  <div class="quiz-result" id="quizResult"></div>
+  <button class="next-btn hidden" data-next id="quizNextBtn">Next</button>
+</div>
+
+<!-- SLIDE: letter -->
+<div class="slide" id="slideLetter">
+  <div class="letter-card">
+    <div class="letter-mascot">🐼</div>
+    <p id="letterText"></p>
+  </div>
+  <button class="next-btn" data-next>Next</button>
+</div>
+
+<!-- SLIDE: final -->
+<div class="slide" id="slideFinal">
+  <div class="script eyebrow" style="text-transform:none; font-size:1.3rem;">Sending you</div>
+  <div class="filmstrip" id="filmstrip">
+    <div class="filmstrip-inner"><img id="finalPhoto" src=""></div>
+  </div>
+  <div class="love-letters" id="loveLetters"></div>
+  <div class="final-mascot">🐼🎈</div>
+  <audio controls id="songAudio" class="hidden"></audio>
+  <a id="songLink" target="_blank" style="display:none; color:var(--rose-dark); font-weight:700; margin-top:10px;">Play their song ↗</a>
+  <div class="replay-note">Made with love, just for you.</div>
+</div>
 
 <script>
-  const ambient = document.getElementById('ambient');
-  const lightCount = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 22;
-  for (let i = 0; i < lightCount; i++){
-    const dot = document.createElement('span');
-    dot.style.left = Math.random() * 100 + 'vw';
-    dot.style.top = Math.random() * 100 + 'vh';
-    dot.style.animationDelay = (Math.random() * 8) + 's';
-    dot.style.animationDuration = (10 + Math.random() * 8) + 's';
-    ambient.appendChild(dot);
+  // ---------- decorative bow field ----------
+  const bowField = document.getElementById('bowField');
+  for(let i=0;i<20;i++){
+    const s = document.createElement('span');
+    s.textContent = '🎀';
+    s.style.left = Math.random()*100+'vw';
+    s.style.top = Math.random()*100+'vh';
+    s.style.transform = `rotate(${Math.random()*40-20}deg)`;
+    bowField.appendChild(s);
   }
-
-  const params = new URLSearchParams(window.location.search);
-  const token = params.get('t');
-  let gift = null;
-
-  const loadingScreen = document.getElementById('loadingScreen');
-  const errorScreen = document.getElementById('errorScreen');
-  const pinScreen = document.getElementById('pinScreen');
-  const giftContent = document.getElementById('giftContent');
-
-  function showError(title, desc){
-    loadingScreen.classList.add('hidden');
-    errorScreen.classList.remove('hidden');
-    document.getElementById('errorTitle').textContent = title;
-    document.getElementById('errorDesc').textContent = desc;
+  const floatHearts = document.getElementById('floatHearts');
+  for(let i=0;i<8;i++){
+    const s = document.createElement('span');
+    s.textContent = '♡';
+    s.style.left = (10+Math.random()*80)+'%';
+    s.style.top = (10+Math.random()*70)+'%';
+    s.style.animationDelay = (Math.random()*4)+'s';
+    floatHearts.appendChild(s);
   }
+  document.getElementById('floatHearts').style.position='absolute';
+  document.getElementById('floatHearts').style.inset='0';
 
-  if(!token){
-    showError("This link isn't valid", "It's missing some information — ask for the link again.");
-  } else {
-    fetch(`/api/get-gift?token=${token}`)
-      .then(r => r.json().then(body => ({status:r.status, body})))
-      .then(({status, body}) => {
-        loadingScreen.classList.add('hidden');
-        if(status === 404) return showError("This link isn't valid", "We couldn't find a gift here.");
-        if(status === 403) return showError("Not quite ready", "This gift isn't active yet.");
-        if(status === 410) return showError("This link has expired", "Ask the sender for a fresh one.");
-        gift = body.gift;
-        if(gift.pin){
-          pinScreen.classList.remove('hidden');
-          document.querySelector('.pin-inputs input').focus();
-        } else {
-          revealGift();
-        }
-      })
-      .catch(() => showError("Something went wrong", "Try refreshing the page."));
-  }
-
-  const pinInputs = document.querySelectorAll('.pin-inputs input');
-  pinInputs.forEach((input, i) => {
-    input.addEventListener('input', () => { if(input.value && pinInputs[i+1]) pinInputs[i+1].focus(); });
-  });
-  document.getElementById('unlockBtn').addEventListener('click', () => {
-    const entered = Array.from(pinInputs).map(i => i.value).join('');
-    if(entered === gift.pin){
-      pinScreen.classList.add('hidden');
-      revealGift();
-    } else {
-      document.getElementById('pinError').textContent = "That's not quite right — try again.";
-    }
-  });
-
-  function revealGift(){
-    giftContent.classList.remove('hidden');
-    document.getElementById('forName').textContent = `For ${gift.recipient_name || 'you'} 🎉`;
-
-    // photos
-    const photoGrid = document.getElementById('photoGrid');
-    const photoSection = document.getElementById('photoSection');
-    if(gift.photos && gift.photos.length){
-      gift.photos.forEach(url => {
-        const tile = document.createElement('div');
-        tile.className = 'photo-tile';
-        tile.innerHTML = `<img src="${url}" loading="lazy">`;
-        photoGrid.appendChild(tile);
-      });
-    } else {
-      photoSection.classList.add('hidden');
-    }
-
-    // centerpiece
-    const centerpieceWrap = document.getElementById('centerpieceWrap');
-    if(gift.festive_type === 'champagne'){
-      document.getElementById('centerpieceHeading').textContent = 'A toast, for you';
-      const glass = document.createElement('div');
-      glass.className = 'champagne';
-      glass.id = 'champagneEl';
-      glass.textContent = '🥂';
-      centerpieceWrap.appendChild(glass);
-      const hint = document.createElement('div');
-      hint.className = 'box-hint';
-      hint.textContent = 'tap to toast';
-      centerpieceWrap.appendChild(hint);
-      glass.addEventListener('click', () => { burstConfetti(glass); glass.textContent = '🎉'; });
-    } else {
-      centerpieceWrap.insertAdjacentHTML('beforeend', `
-        <div class="candle-wrap" id="candleWrap">
-          <svg class="cake" viewBox="0 0 100 90" fill="none">
-            <rect x="14" y="52" width="72" height="28" rx="6" fill="#4A2860"/>
-            <rect x="14" y="52" width="72" height="10" rx="5" fill="#5E3475"/>
-            <rect x="20" y="34" width="60" height="22" rx="6" fill="#6C3B8A"/>
-            <rect x="20" y="34" width="60" height="8" rx="4" fill="#8850A8"/>
-            <g id="flameGroup">
-              <rect x="30" y="20" width="4" height="16" rx="2" fill="#F7D154"/>
-              <ellipse class="flame" cx="32" cy="17" rx="4" ry="7" fill="#F2B705"/>
-              <rect x="48" y="16" width="4" height="20" rx="2" fill="#F7D154"/>
-              <ellipse class="flame" cx="50" cy="13" rx="4.5" ry="8" fill="#FF6B6B"/>
-              <rect x="66" y="20" width="4" height="16" rx="2" fill="#F7D154"/>
-              <ellipse class="flame" cx="68" cy="17" rx="4" ry="7" fill="#F2B705"/>
-            </g>
-          </svg>
-        </div>
-        <div class="box-hint">tap to blow out the candles</div>
-      `);
-      document.getElementById('candleWrap').addEventListener('click', function(){
-        this.classList.add('blown');
-        burstConfetti(this);
-      });
-    }
-
-    // game
-    const gameSection = document.getElementById('gameSection');
-    if(gift.game_question && gift.game_options && gift.game_options.filter(Boolean).length >= 2){
-      document.getElementById('gameQuestionText').textContent = gift.game_question;
-      const quizOptions = document.getElementById('quizOptions');
-      gift.game_options.forEach((opt, i) => {
-        if(!opt) return;
-        const btn = document.createElement('button');
-        btn.textContent = opt;
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.quiz-options button').forEach(b => b.classList.remove('correct'));
-          if(i === gift.game_correct_index) btn.classList.add('correct');
-          document.getElementById('quizResult').textContent =
-            i === gift.game_correct_index ? "That's the one ❤️" : "Close — but try again!";
-        });
-        quizOptions.appendChild(btn);
-      });
-    } else {
-      gameSection.classList.add('hidden');
-    }
-
-    // letter
-    document.getElementById('letterBox').textContent = gift.letter_text || '';
-
-    // song
-    const songSection = document.getElementById('songSection');
-    if(gift.song_url){
-      const isDirectAudio = /\.(mp3|wav|ogg|m4a)$/i.test(gift.song_url);
-      if(isDirectAudio){
-        document.getElementById('songAudio').src = gift.song_url;
-      } else {
-        document.getElementById('songAudio').style.display = 'none';
-        const link = document.getElementById('songLink');
-        link.href = gift.song_url;
-        link.style.display = 'inline-block';
-        link.textContent = 'Play their song ↗';
-      }
-    } else {
-      songSection.classList.add('hidden');
-    }
-  }
-
-  // gift box open
-  document.getElementById('giftBox').addEventListener('click', function(){
-    this.classList.add('opened');
-    document.getElementById('boxHint').style.opacity = '0';
-    document.getElementById('boxReveal').style.opacity = '1';
-    document.getElementById('boxReveal').style.transform = 'translateY(0)';
-  });
-
-  // confetti
+  // ---------- confetti ----------
   const canvas = document.getElementById('confetti-canvas');
   const ctx = canvas.getContext('2d');
   function sizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
   sizeCanvas();
   window.addEventListener('resize', sizeCanvas);
-  function burstConfetti(originEl){
-    const rect = originEl.getBoundingClientRect();
-    const colors = ['#F0B429','#FF7092','#F6CE6E','#FFFFFF'];
-    const particles = Array.from({length:70}, () => ({
-      x: rect.left + rect.width/2, y: rect.top + rect.height/3,
-      vx:(Math.random()-0.5)*9, vy:(Math.random()-1.3)*9,
+  function burstConfetti(x, y){
+    const colors = ['#F0B429','#E85D7A','#8E6FE0','#4EBF8F','#FFFFFF'];
+    const particles = Array.from({length:60}, () => ({
+      x: x, y: y, vx:(Math.random()-0.5)*9, vy:(Math.random()-1.3)*9,
       size:3+Math.random()*4, color:colors[Math.floor(Math.random()*colors.length)], rot:Math.random()*360
     }));
     let frame = 0;
@@ -384,6 +328,230 @@
       if(frame < 70) requestAnimationFrame(tick); else ctx.clearRect(0,0,canvas.width,canvas.height);
     }
     tick();
+  }
+
+  // ---------- slide navigation ----------
+  const slideOrder = ['slideBow','slideCake','slideBalloons','slideCompliment','slideGag','slidePolaroid','slideGallery','slideQuiz','slideLetter','slideFinal'];
+  let slideIndex = 0;
+  function showSlide(id){
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+  function goNext(){
+    slideIndex++;
+    if(slideIndex < slideOrder.length) showSlide(slideOrder[slideIndex]);
+  }
+  document.querySelectorAll('[data-next]').forEach(btn => btn.addEventListener('click', goNext));
+
+  // ---------- fetch gift ----------
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('t');
+  let gift = null;
+  const loadingScreen = document.getElementById('loadingScreen');
+  const errorScreen = document.getElementById('errorScreen');
+
+  function showError(title, desc){
+    loadingScreen.classList.add('hidden');
+    errorScreen.classList.remove('hidden');
+    document.getElementById('errorTitle').textContent = title;
+    document.getElementById('errorDesc').textContent = desc;
+  }
+
+  if(!token){
+    showError("This link isn't valid", "It's missing some information.");
+  } else {
+    fetch(`/api/get-gift?token=${token}`)
+      .then(r => r.json().then(body => ({status:r.status, body})))
+      .then(({status, body}) => {
+        loadingScreen.classList.add('hidden');
+        if(status === 404) return showError("This link isn't valid", "We couldn't find a gift here.");
+        if(status === 403) return showError("Not quite ready", "This gift isn't active yet.");
+        if(status === 410) return showError("This link has expired", "Ask the sender for a fresh one.");
+        gift = body.gift;
+        setupPinSlide();
+      })
+      .catch(() => showError("Something went wrong", "Try refreshing the page."));
+  }
+
+  // ---------- PIN slide (heart keypad) ----------
+  function setupPinSlide(){
+    document.getElementById('slidePin').classList.add('active');
+    const pinLength = (gift.pin || '').length || 4;
+    let entered = '';
+    const pinDots = document.getElementById('pinDots');
+    function renderDots(){
+      pinDots.innerHTML = '';
+      for(let i=0;i<pinLength;i++){
+        const d = document.createElement('span');
+        if(i < entered.length) d.classList.add('filled');
+        pinDots.appendChild(d);
+      }
+    }
+    renderDots();
+
+    if(!gift.pin){
+      document.getElementById('slidePin').classList.remove('active');
+      beginStory();
+      return;
+    }
+
+    const heartPad = document.getElementById('heartPad');
+    ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'heart-key';
+      b.textContent = k;
+      if(k === '') b.style.visibility = 'hidden';
+      b.addEventListener('click', () => {
+        if(k === '⌫'){ entered = entered.slice(0,-1); }
+        else if(k !== '' && entered.length < pinLength){ entered += k; }
+        renderDots();
+        document.getElementById('pinError').textContent = '';
+        if(entered.length === pinLength){
+          if(entered === gift.pin){
+            document.getElementById('slidePin').classList.remove('active');
+            beginStory();
+          } else {
+            document.getElementById('pinError').textContent = "That's not quite right — try again.";
+            setTimeout(() => { entered=''; renderDots(); }, 700);
+          }
+        }
+      });
+      heartPad.appendChild(b);
+    });
+  }
+
+  // ---------- build the story once unlocked ----------
+  function beginStory(){
+    const photos = gift.photos || [];
+
+    // bow photo slide
+    document.getElementById('bowHeading').textContent = `Happy Birthday, ${gift.recipient_name || 'you'}!`;
+    if(photos[0]){
+      document.getElementById('bowPhotoImg').src = photos[0];
+    } else {
+      document.getElementById('bowPhotoFrame').style.display = 'none';
+    }
+
+    // cake slide
+    const cakeVisual = document.getElementById('cakeVisual');
+    const cakeHint = document.getElementById('cakeHint');
+    const cakeNextBtn = document.getElementById('cakeNextBtn');
+    if(gift.festive_type === 'champagne'){
+      cakeVisual.textContent = '🥂';
+      cakeHint.textContent = 'tap to toast';
+    }
+    cakeVisual.addEventListener('click', () => {
+      const rect = cakeVisual.getBoundingClientRect();
+      burstConfetti(rect.left+rect.width/2, rect.top+rect.height/2);
+      cakeVisual.textContent = gift.festive_type === 'champagne' ? '🎉' : '🕯️✨';
+      cakeHint.classList.add('hidden');
+      cakeNextBtn.classList.remove('hidden');
+    }, { once:true });
+
+    // balloon pop
+    const balloons = document.querySelectorAll('#balloonRow .balloon');
+    let poppedCount = 0;
+    balloons.forEach(b => {
+      b.addEventListener('click', () => {
+        if(b.classList.contains('popped')) return;
+        const rect = b.getBoundingClientRect();
+        burstConfetti(rect.left+rect.width/2, rect.top+rect.height/2);
+        b.classList.add('popped');
+        poppedCount++;
+        if(poppedCount === balloons.length){
+          document.getElementById('balloonNextBtn').classList.remove('hidden');
+        }
+      });
+    });
+
+    // compliment
+    document.getElementById('complimentText').textContent = `You are so special, ${gift.recipient_name || ''}`;
+    const bunting = document.getElementById('bunting');
+    for(let i=0;i<9;i++){ const f=document.createElement('div'); f.className='flag'; bunting.appendChild(f); }
+
+    // yes/no gag
+    const gagNo = document.getElementById('gagNo');
+    const gagContainer = document.querySelector('.gag-buttons');
+    function dodge(){
+      const maxX = gagContainer.clientWidth - gagNo.offsetWidth;
+      const maxY = gagContainer.clientHeight - gagNo.offsetHeight;
+      gagNo.style.left = Math.max(0, Math.random()*maxX) + 'px';
+      gagNo.style.top = Math.max(0, Math.random()*maxY) + 'px';
+    }
+    gagNo.addEventListener('pointerenter', dodge);
+    gagNo.addEventListener('click', dodge);
+    document.getElementById('gagYes').addEventListener('click', goNext);
+
+    // polaroid
+    document.getElementById('polaroidCaption').textContent = `Who is this beautiful?`;
+    document.getElementById('polaroidImg').src = photos[1] || photos[0] || '';
+
+    // gallery (remaining photos)
+    const remaining = photos.slice(2);
+    const gallerySlide = document.getElementById('slideGallery');
+    if(remaining.length){
+      const grid = document.getElementById('galleryGrid');
+      remaining.forEach(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        grid.appendChild(img);
+      });
+    } else {
+      slideOrder.splice(slideOrder.indexOf('slideGallery'),1);
+    }
+
+    // quiz
+    const hasQuiz = gift.game_question && gift.game_options && gift.game_options.filter(Boolean).length >= 2;
+    if(hasQuiz){
+      document.getElementById('quizQuestion').textContent = gift.game_question;
+      const quizOptions = document.getElementById('quizOptions');
+      gift.game_options.forEach((opt,i) => {
+        if(!opt) return;
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#quizOptions button').forEach(b=>b.classList.remove('correct'));
+          if(i === gift.game_correct_index) btn.classList.add('correct');
+          document.getElementById('quizResult').textContent = i === gift.game_correct_index ? "That's the one ❤️" : "Try again!";
+          document.getElementById('quizNextBtn').classList.remove('hidden');
+        });
+        quizOptions.appendChild(btn);
+      });
+    } else {
+      slideOrder.splice(slideOrder.indexOf('slideQuiz'),1);
+    }
+
+    // letter
+    document.getElementById('letterText').textContent = gift.letter_text || '';
+
+    // final
+    document.getElementById('finalPhoto').src = photos[photos.length-1] || photos[0] || '';
+    const loveLetters = document.getElementById('loveLetters');
+    const loveColors = ['#F0B429','#E85D7A','#8E6FE0','#4EBF8F','#4A90E2'];
+    "LOTS OF LOVE".split('').forEach((ch,i) => {
+      if(ch === ' '){ const sp=document.createElement('span'); sp.style.width='10px'; loveLetters.appendChild(sp); return; }
+      const s = document.createElement('span');
+      s.textContent = ch;
+      s.style.background = loveColors[i % loveColors.length];
+      s.style.color = '#fff';
+      s.style.transform = `rotate(${Math.random()*16-8}deg)`;
+      loveLetters.appendChild(s);
+    });
+    if(gift.song_url){
+      const isDirectAudio = /\.(mp3|wav|ogg|m4a)$/i.test(gift.song_url);
+      if(isDirectAudio){
+        const audio = document.getElementById('songAudio');
+        audio.src = gift.song_url;
+        audio.classList.remove('hidden');
+      } else {
+        const link = document.getElementById('songLink');
+        link.href = gift.song_url;
+        link.style.display = 'inline-block';
+      }
+    }
+
+    slideIndex = 0;
+    showSlide(slideOrder[0]);
   }
 </script>
 
